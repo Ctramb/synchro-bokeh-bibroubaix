@@ -1,0 +1,26 @@
+{
+  "name": "synchro-bokeh-bibroubaix",
+  "version": "1.0.0",
+  "description": "Synchronisation between Bokeh AFI (Médiathèque de Roubaix) and OpenAgenda",
+  "type": "module",
+  "scripts": {
+    "download": "node --env-file=.env scripts/downloadFixtures.js",
+    "analyze": "node scripts/analyzeSource.js",
+    "sync": "node --env-file=.env scripts/sync.js",
+    "qc": "node --env-file=.env scripts/spotCheck.js",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@openagenda/logs": "^1.2.1",
+    "debug": "^4.4.0",
+    "he": "^1.2.0",
+    "turndown": "^7.2.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.9"
+  }
+}
