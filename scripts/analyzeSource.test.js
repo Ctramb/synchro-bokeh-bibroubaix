@@ -2,35 +2,52 @@ import { describe, it, expect } from 'vitest';
 import { analyze } from './analyzeSource.js';
 
 const events = [
-  { id: '1', media: 'https://x/a.jpg;', adress: 'A', sub_category: '9d0c194a-1d67-491a-85e6-7f5102d3ebf4' },
-  { id: '2', media: '', adress: 'B', sub_category: '9d0c194a-d274-49f8-97e1-b93fd0f42274' },
-  { id: '3', media: 'https://x/c.jpg;', adress: '', latitude: 1, longitude: 2, sub_category: '' },
+  {
+    uid: 1,
+    description: '<img src="https://x/a.jpg" />',
+    html: '<p><img src="https://x/a.jpg" /></p><p>&copy; Credit</p>',
+    tagGroups: [{ name: "Type d'animation", tags: 'Atelier' }],
+    timings: [{ start: '2026-10-16T08:00:00+02:00', end: '2026-10-16T10:00:00+02:00' }],
+  },
+  {
+    uid: 2,
+    description: '',
+    html: '<p>No image, no credit.</p>',
+    tagGroups: [{ name: "Type d'animation", tags: 'Lecture' }],
+    timings: [
+      { start: '2026-10-16T08:00:00+02:00', end: '2026-10-16T10:00:00+02:00' },
+      { start: '2026-10-23T08:00:00+02:00', end: '2026-10-23T10:00:00+02:00' },
+    ],
+  },
+  {
+    uid: 3,
+    description: '',
+    html: '<p>Permanent activity, no date.</p>',
+    tagGroups: [],
+    timings: [],
+  },
 ];
 
 describe('analyze', () => {
-  it('summarises coverage and exclusions', () => {
-    const r = analyze({ events, subCategoryMap: new Map() });
+  it('summarises date, image and credit coverage', () => {
+    const r = analyze(events);
     expect(r.total).toBe(3);
-    expect(r.withImage).toBe(2);
-    expect(r.withoutImage).toBe(1);
-    expect(r.withLocation).toBe(3);
-    expect(r.excludedCount).toBe(1);
+    expect(r.withDate).toBe(2);
+    expect(r.noDate).toBe(1);
+    expect(r.withImage).toBe(1);
+    expect(r.withoutImage).toBe(2);
+    expect(r.withCredit).toBe(1);
+    expect(r.withoutCredit).toBe(2);
   });
-  it('counts a POI-resolved location for an event with no embedded address', () => {
-    const evs = [{ id: '9', poi_id: 'p1', media: '', adress: '', sub_category: '' }];
-    const poiMap = new Map([['p1', { id: 'p1', adress: '1 rue X, 81000 Albi', latitude: 43.9, longitude: 2.1 }]]);
-    const r = analyze({ events: evs, poiMap, subCategoryMap: new Map() });
-    expect(r.withLocation).toBe(1);
+
+  it('counts multi-occurrence events (several timings on one record)', () => {
+    const r = analyze(events);
+    expect(r.multiOccurrence).toBe(1);
+    expect(r.singleOccurrence).toBe(1);
   });
-  it('reports multi-occurrence merging', () => {
-    const evs = [
-      { id: 'a', title: 'V', poi_id: 'p', adress: 'A', short_content: 's', description: 'd', start: '2026-07-07T08:00:00Z', media: '', sub_category: '' },
-      { id: 'b', title: 'V', poi_id: 'p', adress: 'A', short_content: 's', description: 'd', start: '2026-07-14T08:00:00Z', media: '', sub_category: '' },
-      { id: 'c', title: 'Autre', poi_id: 'p', adress: 'A', short_content: 's2', description: 'd2', start: '2026-07-07T08:00:00Z', media: '', sub_category: '' },
-    ];
-    const r = analyze({ events: evs, poiMap: new Map(), subCategoryMap: new Map() });
-    expect(r.mergedCount).toBe(2);
-    expect(r.multiOccurrenceGroups).toBe(1);
-    expect(r.redundantRecords).toBe(1);
+
+  it('reports distinct tagGroup value counts', () => {
+    const r = analyze(events);
+    expect(r.tagGroupValueCounts["Type d'animation"]).toBe(2);
   });
 });

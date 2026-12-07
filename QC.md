@@ -1,0 +1,260 @@
+# QC — published vs source spot check
+
+Agenda `3054602` · generated 2026-12-07T16:22:56.961Z by `scripts/spotCheck.js`.
+Baseline: the fixtures snapshot (fixtures/events.json) — no public per-event source page for Bokeh. The "synced" column is the local transform's output over the
+fixtures snapshot — if the source moved since `yarn download`, refresh fixtures first.
+
+Fill in a verdict per event (see `reference/quality-control.md`): **OK** /
+**sync bug** (fix, re-run, re-check) / **source data issue** (report upstream) /
+**accepted transform choice** (document). Open the published and source pages —
+image correctness, map pin placement and text fidelity need eyes, not diffs.
+
+## Reconciliation
+
+| | count |
+|---|---|
+| source records | 95 |
+| merged events | 95 |
+| excluded by filter | 7 |
+| skipped (unmappable) | 0 |
+| **expected published** | **88** |
+| **actually published** | **88** |
+
+✓ published set matches the snapshot exactly.
+
+## Sample (9 events, edge-biased)
+
+### 1. `425` — Les racontées
+
+Traits: multi-occurrence, image, has-credit, has-age, has-sur-inscription, transform-warnings, html-heavy-description
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/les-racontees
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Les racontées | Les racontées |
+| description | ► De septembre à juin Je peux venir librement avec mon/mes enfant(s) pour écouter des histoires racontées par les biblio… | ► De septembre à juin Je peux venir librement avec mon/mes enfant(s) pour écouter des histoires racontées par les biblio… |
+| longDescription (chars) | 941 | 941 |
+| timings (count) | 26 | 26 |
+| first timing | 2026-09-15T08:00:00.000Z | 2026-09-15T10:00:00+02:00 |
+| last timing | 2026-12-30T15:00:00.000Z | 2026-12-30T16:00:00+01:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Anaïs Gadeau - Ville de Roubaix | Anaïs Gadeau - Ville de Roubaix |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Jeunesse/Photos%20Agenda%20nouveau%20portail.png | f3df1a6737164f258a9a453bebf989d6.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [15] | 15 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":11} | {"min":0,"max":11} |
+| sur-inscription | false | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 2. `525` — Nuit des bibliothèques
+
+Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings, longest-description
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/nuit-des-bibliotheques-4400574
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Nuit des bibliothèques | Nuit des bibliothèques |
+| description | À l’occasion de la Nuit des bibliothèques, poursuivons notre voyage en Méditerranée le temps d’un week-end festif. Au pr… | À l’occasion de la Nuit des bibliothèques, poursuivons notre voyage en Méditerranée le temps d’un week-end festif. Au pr… |
+| longDescription (chars) | 1357 | 1357 |
+| timings (count) | 2 | 2 |
+| first timing | 2026-10-03T12:30:00.000Z | 2026-10-03T14:30:00+02:00 |
+| last timing | 2026-10-04T15:30:00.000Z | 2026-10-04T17:30:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Métropole Européenne de Lille | Métropole Européenne de Lille |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Photos%20Agenda%20nouveau%20portail(9).png | a7da02bdeda64ae1b94f41e33f8f25b7.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [7] | 7 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":99} | {"min":0,"max":99} |
+| sur-inscription | false | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 3. `471` — Après-midi puzzles
+
+Traits: multi-occurrence, image, has-credit, has-age
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/apres-midi-puzzles
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Après-midi puzzles | Après-midi puzzles |
+| description | Nous vous proposons un moment de détente en solo, en famille ou entre amis. Notre sélection de puzzles est à votre dispo… | Nous vous proposons un moment de détente en solo, en famille ou entre amis. Notre sélection de puzzles est à votre dispo… |
+| longDescription (chars) | 320 | 320 |
+| timings (count) | 2 | 2 |
+| first timing | 2026-08-19T12:30:00.000Z | 2026-08-19T14:30:00+02:00 |
+| last timing | 2026-09-06T15:30:00.000Z | 2026-09-06T17:30:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Canva / Antikainien | Canva / Antikainien |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/jeux/puzzle-canvaantikainien.png | cb2e54bba37442309483886c850b4390.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [7] | 7 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":99} | {"min":0,"max":99} |
+| sur-inscription | null | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 4. `319` — Mordus du patrimoine
+
+Traits: image, no-credit, has-age
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/mordus-du-patrimoine-6157624
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Mordus du patrimoine | Mordus du patrimoine |
+| description | © Collections Archives municipales de Roubaix Vous êtes fan de l’histoire de Roubaix ? Le patrimoine et les activités de… | © Collections Archives municipales de Roubaix Vous êtes fan de l’histoire de Roubaix ? Le patrimoine et les activités de… |
+| longDescription (chars) | 555 | 555 |
+| timings (count) | 1 | 1 |
+| first timing | 2026-05-23T08:00:00.000Z | 2026-05-23T10:00:00+02:00 |
+| last timing | 2026-05-23T10:30:00.000Z | 2026-05-23T12:30:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | — | — |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/la_laiterie_1_0.jpg | a91e1e7306cd400da0db1502223b3018.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [7] | 7 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":99} | {"min":0,"max":99} |
+| sur-inscription | null | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 5. `417` — Lectures en herbe
+
+Traits: image, has-credit, has-age, transform-warnings
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/lectures-en-herbe-6462165
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Lectures en herbe | Lectures en herbe |
+| description | De 15h à 17h Cet été, les livres prennent l'air sur les pelouses des parcs et jardins de Roubaix. Découvrez des lectures… | De 15h à 17h Cet été, les livres prennent l'air sur les pelouses des parcs et jardins de Roubaix. Découvrez des lectures… |
+| longDescription (chars) | 724 | 724 |
+| timings (count) | 1 | 1 |
+| first timing | 2026-07-06T22:00:00.000Z | 2026-07-07T00:00:00+02:00 |
+| last timing | 2026-07-07T00:00:00.000Z | 2026-07-07T02:00:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Anaïs Gadeau - Ville de Roubaix | Anaïs Gadeau - Ville de Roubaix |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Jeunesse/IMG_20250708_160707.jpg | 48241cd859774312b9b9575a432e3e41.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [15] | 15 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":11} | {"min":0,"max":11} |
+| sur-inscription | null | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 6. `420` — Atelier d'aide à la réparation de vélos avec le Busabiclou
+
+Traits: multi-occurrence, image, has-credit, has-age, has-sur-inscription
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/atelier-daide-a-la-reparation-de-velos-avec-le-busabiclou
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Atelier d'aide à la réparation de vélos avec le Busabiclou | Atelier d'aide à la réparation de vélos avec le Busabiclou |
+| description | Le Busabiclou est un atelier d’auto-réparation participatif et solidaire, où vous trouverez tout ce qu’il vous faut pour… | Le Busabiclou est un atelier d’auto-réparation participatif et solidaire, où vous trouverez tout ce qu’il vous faut pour… |
+| longDescription (chars) | 334 | 334 |
+| timings (count) | 7 | 7 |
+| first timing | 2026-08-22T12:00:00.000Z | 2026-08-22T14:00:00+02:00 |
+| last timing | 2026-11-08T16:00:00.000Z | 2026-11-08T17:00:00+01:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Busabiclou | Busabiclou |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Ateliers/Photos%20Agenda%20nouveau%20portail%20(2).png | 4fd99c93363442d9bf5172f103bbbb39.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [3] | 3 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":99} | {"min":0,"max":99} |
+| sur-inscription | false | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 7. `564` — Journées européennes du Patrimoine
+
+Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/journees-europeennes-du-patrimoine-8347931
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Journées européennes du Patrimoine | Journées européennes du Patrimoine |
+| description | Les rues de Roubaix gardent l'empreinte de son passé industriel. Beaucoup d'usines, cheminées et courées ont été démolie… | Les rues de Roubaix gardent l'empreinte de son passé industriel. Beaucoup d'usines, cheminées et courées ont été démolie… |
+| longDescription (chars) | 1210 | 1210 |
+| timings (count) | 2 | 2 |
+| first timing | 2026-09-19T07:59:00.000Z | 2026-09-19T09:59:00+02:00 |
+| last timing | 2026-09-20T14:30:00.000Z | 2026-09-20T16:30:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Jean Leblanc | Jean Leblanc |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/b573ead8c2e4-HEADER_960X1080.jpg | a4f5dfd6de0543dc88a05de11bcacd44.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [7] | 7 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":99} | {"min":0,"max":99} |
+| sur-inscription | false | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 8. `478` — Atelier Blason - Crée ton emblème du Moyen Âge !
+
+Traits: image, has-credit, has-age
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/atelier-blason-cree-ton-embleme-du-moyen-age
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Atelier Blason - Crée ton emblème du Moyen Âge ! | Atelier Blason - Crée ton emblème du Moyen Âge ! |
+| description | Comment faisait-on pour reconnaître un chevalier lorsque tout le monde portait une armure ? Grâce aux blasons ! Après un… | Comment faisait-on pour reconnaître un chevalier lorsque tout le monde portait une armure ? Grâce aux blasons ! Après un… |
+| longDescription (chars) | 566 | 566 |
+| timings (count) | 1 | 1 |
+| first timing | 2026-07-25T12:00:00.000Z | 2026-07-25T14:00:00+02:00 |
+| last timing | 2026-07-25T14:00:00.000Z | 2026-07-25T16:00:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Canva | Canva |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Ateliers/Photos%20Agenda%20nouveau%20portail.png | 9eb263323c834f009137011ebddaff6b.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [3] | 3 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":4,"max":11} | {"min":4,"max":11} |
+| sur-inscription | null | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+
+### 9. `472` — Loisirs créatifs
+
+Traits: image, has-credit, has-age, control
+- Published: https://openagenda.com/test-bibliotheques-de-roubaix/events/loisirs-creatifs-3302348
+- Source: no public page known — compare against the fixtures record
+
+| field | synced (local transform) | published (read-back) |
+|---|---|---|
+| title | Loisirs créatifs | Loisirs créatifs |
+| description | Cet après-midi, la Médiathèque vous propose des ateliers créatifs, au programme : marque-pages, et confection de bracele… | Cet après-midi, la Médiathèque vous propose des ateliers créatifs, au programme : marque-pages, et confection de bracele… |
+| longDescription (chars) | 224 | 224 |
+| timings (count) | 1 | 1 |
+| first timing | 2026-08-26T12:30:00.000Z | 2026-08-26T14:30:00+02:00 |
+| last timing | 2026-08-26T14:30:00.000Z | 2026-08-26T16:30:00+02:00 |
+| locationUid | 12012029 | 12012029 |
+| imageCredits | Canva / Nikolay Donetsk | Canva / Nikolay Donetsk |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/loisirscreatifs.png | a5470b82cb604b4b80c19ada08e14833.base.image.jpg |
+| registration | — | — |
+| categories-metropolitaines | [3] | 3 |
+| categories-saisies | 1394 | 1394 |
+| age | {"min":0,"max":99} | {"min":0,"max":99} |
+| sur-inscription | null | null |
+
+Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
+Notes:
+

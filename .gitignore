@@ -5,3 +5,4 @@ fixtures/
 routes.json
 .yarn/
 .pnp.*
+.oa-sync/

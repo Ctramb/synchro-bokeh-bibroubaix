@@ -3,9 +3,8 @@ import logs from '../lib/logger.js';
 import { createSourceSDK } from '../lib/SourceSDK.js';
 import { runSync } from '../lib/syncCore.js';
 import { loadState, saveState } from '../lib/state.js';
-import { EXT_KEY } from '../lib/transform/constants.js';
+import { EXT_KEY, LABEL_SLUG_TO_ID_BY_AGENDA } from '../lib/transform/constants.js';
 import createAccessTokenGetter from '../utils/oa/getAccessToken.js';
-import fetchImage from '../utils/oa/fetchImage.js';
 import setEvent from '../utils/oa/setEvent.js';
 import setLocation from '../utils/oa/setLocation.js';
 import removeAgendaEvent from '../utils/oa/removeAgendaEvent.js';
@@ -26,7 +25,7 @@ const startedAt = Date.now();
 log.info('sync run started', { agendaUID, test: useTest, ...options });
 
 try {
-  const sdk = createSourceSDK({ key: process.env.ALBI_KEY, base: process.env.ALBI_API_BASE });
+  const sdk = createSourceSDK({ base: process.env.BOKEH_API_BASE });
   const source = await sdk.loadAll();
   log.info('source loaded', { sourceEvents: source.events.length });
 
@@ -37,8 +36,22 @@ try {
   const oa = {
     upsertLocation: (loc) => setLocation(ctx, loc.extId.key, loc.extId.value, loc.oa).then((l) => l.uid),
     upsertEvent: async (value, payload, imageUrl) => {
-      const image = imageUrl ? await fetchImage(imageUrl) : null;
-      return setEvent(ctx, EXT_KEY, value, payload, image);
+      // mapEvent.js emits `label` as the schema's string slugs (agenda-agnostic,
+      // testable); the write API wants this agenda's numeric option id instead
+      // (see LABEL_SLUG_TO_ID_BY_AGENDA — ids are NOT shared across agendas here).
+      if (payload.label) {
+        const idBySlug = LABEL_SLUG_TO_ID_BY_AGENDA[agendaUID] || {};
+        payload = { ...payload, label: payload.label.map((slug) => idBySlug[slug]).filter((id) => id != null) };
+      }
+      // JSON `image: {url, credits}` lets OA fetch the cover itself and is the
+      // only shape that persists imageCredits — the multipart upload (data
+      // JSON + image bytes) answers 200 but silently drops the credit (found
+      // at Step 4 QC, 2026-12-07; same fix as synchro-ts-hautemarne).
+      if (imageUrl) {
+        const { imageCredits, ...rest } = payload;
+        payload = { ...rest, image: { url: imageUrl, credits: imageCredits } };
+      }
+      return setEvent(ctx, EXT_KEY, value, payload, null);
     },
     removeEvent: (value) => removeAgendaEvent(ctx, EXT_KEY, value),
     listSynced: () => listAllAgendaEvents({ secret, agendaUID }, { extKey: EXT_KEY }),

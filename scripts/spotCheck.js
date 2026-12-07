@@ -9,35 +9,29 @@
 // Requires fixtures (run "yarn download" first) and a completed sync run.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import mapEvent, { slugifyTitle } from '../lib/transform/mapEvent.js';
-import { makeSubcategoryFilter } from '../lib/transform/filter.js';
-import {
-  EXT_KEY, EXCLUDED_SUBCATEGORIES, SUBCATEGORY_TO_OA, ADDITIONAL_FIELD_DEFAULTS, SOURCE_PAGE_BASE,
-} from '../lib/transform/constants.js';
-import { mergeSourceEvents } from '../lib/transform/mergeEvents.js';
-import { splitList } from '../lib/transform/media.js';
+import mapEvent from '../lib/transform/mapEvent.js';
+import { makeEventFilter } from '../lib/transform/filter.js';
+import { EXT_KEY, TYPE_ANIMATION_TO_CATEGORY } from '../lib/transform/constants.js';
 import listAllAgendaEvents from '../utils/oa/listAllAgendaEvents.js';
 
 const LANG = 'fr';
 
-// Additional-field names this sync writes (defaults ∪ correspondence targets).
-export const ADDITIONAL_FIELD_NAMES = [...new Set([
-  ...Object.keys(ADDITIONAL_FIELD_DEFAULTS),
-  ...Object.values(SUBCATEGORY_TO_OA).flatMap((m) => Object.keys(m)),
-])];
+// Additional-field names this sync writes.
+export const ADDITIONAL_FIELD_NAMES = ['categories-metropolitaines', 'categories-saisies', 'age', 'sur-inscription'];
 
 // --- candidates: replay the sync's own path over the snapshot ----------------
 
-// Mirrors syncCore's merge → filter → map → skip decisions so the sample and
-// the reconciliation count exactly what the sync would publish.
+// Mirrors syncCore's filter → map → skip decisions so the sample and the
+// reconciliation count exactly what the sync would publish. Bokeh events
+// arrive pre-deduped by uid (BokehSDK) and pre-merged (timings[] already
+// carries every occurrence) — no separate merge step, unlike Albi.
 export function buildCandidates(source) {
-  const keep = makeSubcategoryFilter(EXCLUDED_SUBCATEGORIES);
-  const merged = mergeSourceEvents(source.events);
-  const out = { candidates: [], sourceTotal: source.events.length, mergedCount: merged.length, excluded: 0, skipped: 0 };
-  for (const raw of merged) {
-    if (!keep(raw, source.poiMap)) { out.excluded += 1; continue; }
-    const mapped = mapEvent(raw, { poiMap: source.poiMap });
-    if (!mapped.oa.timings?.length || (mapped.oa.attendanceMode === 1 && !mapped.location)) {
+  const keep = makeEventFilter();
+  const out = { candidates: [], sourceTotal: source.events.length, mergedCount: source.events.length, excluded: 0, skipped: 0 };
+  for (const raw of source.events) {
+    if (!keep(raw)) { out.excluded += 1; continue; }
+    const mapped = mapEvent(raw);
+    if (!mapped.oa.timings?.length) {
       out.skipped += 1;
       continue;
     }
@@ -47,31 +41,29 @@ export function buildCandidates(source) {
 }
 
 // --- traits: which risky transform paths did this event exercise? ------------
-// Adapt per source — these are the Albi worked example's paths.
 
 export function tagTraits({ raw, mapped }) {
-  const { oa, location, transform } = mapped;
+  const { oa, transform } = mapped;
   const traits = [];
-  if ((raw._occurrenceCount || 1) > 1) traits.push('multi-occurrence');
-  if (location) traits.push(raw.poi_id ? 'poi-location' : 'embedded-address');
+  if ((raw.timings?.length || 0) > 1) traits.push('multi-occurrence');
   traits.push(oa._imageUrl ? 'image' : 'no-image');
-  if ((oa.timings?.length || 0) > (raw.occurrences?.length || 1)) traits.push('split-multi-day');
-  if ((oa.registration || []).some((r) => r.type === 'link' && String(r.value).startsWith(SOURCE_PAGE_BASE))) {
-    traits.push('fallback-registration');
-  }
-  if (!splitList(raw.sub_category).some((id) => SUBCATEGORY_TO_OA[id])) traits.push('defaulted-fields');
+  traits.push(oa.imageCredits ? 'has-credit' : 'no-credit');
+  if (oa.age) traits.push('has-age');
+  if ('sur-inscription' in oa) traits.push('has-sur-inscription');
+  const typeTags = (raw.tagGroups || []).filter((tg) => tg.name === "Type d'animation").map((tg) => tg.tags);
+  if (typeTags.some((t) => !(t in TYPE_ANIMATION_TO_CATEGORY))) traits.push('unmapped-type-danimation');
   if (transform?.warnings?.length) traits.push('transform-warnings');
   return traits;
 }
 
-const htmlWeight = (raw) => (String(raw.short_content || '') + String(raw.description || '')).match(/<[a-z][^>]*>/gi)?.length || 0;
+const htmlWeight = (raw) => (String(raw.html || '')).match(/<[a-z][^>]*>/gi)?.length || 0;
 const descLength = (c) => (c.mapped.oa.longDescription?.[LANG] || '').length;
 
 // Traits that make an event "interesting"; an event with none is the control.
-const DISTINGUISHING = ['multi-occurrence', 'split-multi-day', 'fallback-registration', 'defaulted-fields', 'transform-warnings', 'no-image'];
+const DISTINGUISHING = ['multi-occurrence', 'unmapped-type-danimation', 'transform-warnings', 'no-image', 'no-credit'];
 export const TRAIT_PRIORITY = [
-  'multi-occurrence', 'poi-location', 'embedded-address', 'split-multi-day',
-  'fallback-registration', 'defaulted-fields', 'no-image', 'transform-warnings', 'image',
+  'multi-occurrence', 'unmapped-type-danimation', 'no-credit',
+  'has-age', 'has-sur-inscription', 'no-image', 'transform-warnings', 'image',
 ];
 
 // One event per trait (superlatives first), one control, capped at `size`.
@@ -120,7 +112,7 @@ const excerpt = (s, n = 120) => (String(s || '').length > n ? `${String(s).slice
 const fmtReg = (reg) => (reg || []).map((r) => `${r.type}:${r.value}`).join(' ');
 
 export function buildComparison({ mapped }, published) {
-  const { oa, location } = mapped;
+  const { oa } = mapped;
   const p = published || {};
   const rows = [
     ['title', ml(oa.title), ml(p.title)],
@@ -129,14 +121,11 @@ export function buildComparison({ mapped }, published) {
     ['timings (count)', String(oa.timings?.length || 0), String(p.timings?.length || 0)],
     ['first timing', oa.timings?.[0]?.begin, p.timings?.[0]?.begin],
     ['last timing', oa.timings?.at(-1)?.end, p.timings?.at(-1)?.end],
-    ['location name', location?.oa.name, p.location?.name],
-    ['location address', location?.oa.address, [p.location?.address, p.location?.postalCode, p.location?.city].filter(Boolean).join(', ')],
-    ['coordinates', location?.oa.latitude != null ? `${location.oa.latitude}, ${location.oa.longitude}` : null,
-      p.location?.latitude != null ? `${p.location.latitude}, ${p.location.longitude}` : null],
+    ['locationUid', oa.locationUid, p.location?.uid],
+    ['imageCredits', oa.imageCredits, p.imageCredits],
     ['image', oa._imageUrl, p.image?.filename || (p.image ? 'yes' : null)],
     ['registration', fmtReg(oa.registration), fmtReg(p.registration)],
-    ['conditions', excerpt(ml(oa.conditions)), excerpt(ml(p.conditions))],
-    ...ADDITIONAL_FIELD_NAMES.map((f) => [f, oa[f], Array.isArray(p[f]) ? p[f].join(',') : p[f]]),
+    ...ADDITIONAL_FIELD_NAMES.map((f) => [f, JSON.stringify(oa[f] ?? null), Array.isArray(p[f]) ? p[f].join(',') : JSON.stringify(p[f] ?? null)]),
   ];
   return rows.map(([field, local, pub]) => ({ field, local: cell(local), published: cell(pub) }));
 }
@@ -203,14 +192,6 @@ function loadFixture(name) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-function indexById(obj) {
-  const map = new Map();
-  for (const item of (Array.isArray(obj) ? obj : Object.values(obj || {}))) {
-    if (item && item.id) map.set(item.id, item);
-  }
-  return map;
-}
-
 // Best-effort public URL for the agenda's events (openagenda.com/<agenda>/events/<slug>).
 async function fetchAgendaSlug({ secret, agendaUID }) {
   try {
@@ -233,11 +214,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const outFile = [...args].map((a) => a.match(/^--out=(.+)$/)).find(Boolean)?.[1]
     || fileURLToPath(new URL('../QC.md', import.meta.url));
 
-  const evRaw = loadFixture('evenements');
-  const source = {
-    events: Array.isArray(evRaw) ? evRaw : Object.values(evRaw),
-    poiMap: indexById(loadFixture('poi')),
-  };
+  const source = { events: loadFixture('events') };
 
   const counts = buildCandidates(source);
   const sample = buildSample(counts.candidates, { size });
@@ -247,7 +224,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   const sections = sample.map((c) => {
     const pub = byExtId.get(c.mapped.extId.value);
-    const slug = slugifyTitle(c.raw.title);
     return {
       extId: c.mapped.extId.value,
       uid: pub?.uid,
@@ -255,7 +231,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       traits: c.traits,
       publishedUrl: pub && agendaSlug && pub.event?.slug
         ? `https://openagenda.com/${agendaSlug}/events/${pub.event.slug}` : null,
-      sourceUrl: slug ? `${SOURCE_PAGE_BASE}/${slug}` : null,
+      sourceUrl: null, // no public per-event page for this source (G1: scraping not needed)
       rows: pub ? buildComparison(c, pub.event) : null,
     };
   });
@@ -263,7 +239,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const recon = reconcile(counts, published);
   const report = renderReport({
     agendaUID,
-    baseline: `source public pages under ${SOURCE_PAGE_BASE} (fixtures record as fallback)`,
+    baseline: 'the fixtures snapshot (fixtures/events.json) — no public per-event source page for Bokeh',
     recon,
     sections,
     generatedAt: new Date().toISOString(),

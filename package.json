@@ -4,6 +4,7 @@
   "description": "Synchronisation between Bokeh AFI (Médiathèque de Roubaix) and OpenAgenda",
   "type": "module",
   "scripts": {
+    "env": "op inject -f -i .env.tpl -o .env",
     "download": "node --env-file=.env scripts/downloadFixtures.js",
     "analyze": "node scripts/analyzeSource.js",
     "sync": "node --env-file=.env scripts/sync.js",
@@ -15,6 +16,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@openagenda/api-client": "^0.4.0",
     "@openagenda/logs": "^1.2.1",
     "debug": "^4.4.0",
     "he": "^1.2.0",

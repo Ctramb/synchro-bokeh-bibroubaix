@@ -2,125 +2,86 @@ import { describe, it, expect } from 'vitest';
 import {
   buildCandidates, tagTraits, buildSample, reconcile, buildComparison, renderReport,
 } from './spotCheck.js';
-import { EXCLUDED_SUBCATEGORIES } from '../lib/transform/constants.js';
 
-const CONCERT_SUBCAT = '9d0c194a-2460-45a8-b8b0-3762a75fd221';
-
-const poiMap = new Map([
-  ['p1', { id: 'p1', title: 'Salle Ronde', adress: '1 rue du Test', city: 'Albi', zipcode: '81000', latitude: 43.92, longitude: 2.14 }],
-]);
-
-// Two records of the same recurring event (merge → multi-occurrence, POI location,
-// no image, no contact → fallback registration, no known sub_category → defaults).
-const recurring = (id, start) => ({
-  id,
-  title: 'Atelier récurrent',
-  short_content: 'Un atelier qui revient.',
-  poi_id: 'p1',
-  start,
-  end: start.replace('T18:00', 'T20:00'),
+const timed = (uid, { start, tags = [], html = '<p>Un contenu simple.</p>' }) => ({
+  uid,
+  title: `Événement ${uid}`,
+  description: '<img src="https://example.org/img.jpg" />',
+  html,
+  tagGroups: tags.map((t, i) => ({ uid: String(i), name: t.name, tags: t.tags })),
+  timings: [{ start, end: start.replace('T10:00', 'T12:00') }],
 });
 
 const events = [
-  recurring('a1', '2026-09-01T18:00:00.000Z'),
-  recurring('a2', '2026-09-08T18:00:00.000Z'),
-  { // embedded address + image + mapped sub_category + real reservation link
-    id: 'b1', title: 'Grand concert', short_content: '<p>Du <b>son</b> pour tous.</p>',
-    adress: '2 avenue Exemple', city: 'Albi', zipcode: '81000', latitude: 43.93, longitude: 2.15,
-    media: 'https://example.com/img.jpg;', sub_category: `${CONCERT_SUBCAT};`,
-    reservation_link: 'https://tickets.example.com/concert',
-    start: '2026-09-05T20:00:00.000Z', end: '2026-09-05T22:00:00.000Z',
-  },
-  { // excluded by the sub-category filter
-    id: 'c1', title: 'Réunion de quartier', sub_category: EXCLUDED_SUBCATEGORIES[0],
-    adress: '3 rue Exclue', start: '2026-09-06T10:00:00.000Z',
-  },
-  { // unlocatable → skipped (onsite with no resolvable location)
-    id: 'd1', title: 'Événement fantôme', start: '2026-09-07T10:00:00.000Z',
-  },
-  { // multi-day span → split + transform warning
-    id: 'e1', title: 'Exposition longue', short_content: 'Trois jours durant.',
-    adress: '4 place Longue', city: 'Albi', zipcode: '81000',
-    start: '2026-09-10T08:00:00.000Z', end: '2026-09-12T18:00:00.000Z',
-  },
-  { // plain control-ish event
-    id: 'f1', title: 'Marché simple', short_content: 'Rien de spécial.',
-    adress: '5 rue Banale', city: 'Albi', zipcode: '81000',
-    media: 'https://example.com/marche.jpg', sub_category: `${CONCERT_SUBCAT}`,
-    reservation_link: 'https://resa.example.com',
-    start: '2026-09-11T09:00:00.000Z', end: '2026-09-11T12:00:00.000Z',
-  },
+  // multi-occurrence, no credit line -> no-credit
+  { ...timed('a1', { start: '2026-09-01T10:00:00+02:00', tags: [{ name: "Type d'animation", tags: 'Atelier' }] }),
+    html: '<p>Un atelier sans credit ni contact.</p>',
+    timings: [
+      { start: '2026-09-01T10:00:00+02:00', end: '2026-09-01T12:00:00+02:00' },
+      { start: '2026-09-08T10:00:00+02:00', end: '2026-09-08T12:00:00+02:00' },
+    ] },
+  // image + credit + contact + mapped category + age + sur-inscription
+  { ...timed('b1', {
+    start: '2026-09-05T20:00:00+02:00',
+    tags: [{ name: "Type d'animation", tags: 'Concert' }, { name: 'Public', tags: 'Adultes' }, { name: 'Accès', tags: 'Gratuit - Sur inscription' }],
+    html: '<p><img src="https://example.org/img.jpg" /></p><p>&copy; Photographe</p>'
+      + '<p>Du son pour tous.</p>'
+      + '<p><strong>Contact :</strong>&nbsp;<cite>a / contact@example.org / 03.20.66.45.00</cite></p>',
+  }) },
+  // no date -> excluded
+  { uid: 'c1', title: 'Permanent', description: '', html: '<p>Permanent.</p>', tagGroups: [], timings: [] },
+  // unmapped Type d'animation value (not in TYPE_ANIMATION_TO_CATEGORY at all)
+  { ...timed('d1', { start: '2026-09-10T08:00:00+02:00', tags: [{ name: "Type d'animation", tags: 'Valeur inconnue' }] }) },
 ];
 
-const source = { events, poiMap };
+const source = { events };
 
 describe('buildCandidates', () => {
-  it('mirrors the sync path: merge, filter, skip unmappable', () => {
+  it('filters out dateless events, keeps the rest', () => {
     const out = buildCandidates(source);
-    expect(out.sourceTotal).toBe(7);
-    expect(out.mergedCount).toBe(6); // a1+a2 merged
-    expect(out.excluded).toBe(1);    // c1
-    expect(out.skipped).toBe(1);     // d1
-    expect(out.candidates.map((c) => c.mapped.extId.value).sort()).toEqual(['a1', 'b1', 'e1', 'f1']);
+    expect(out.sourceTotal).toBe(4);
+    expect(out.excluded).toBe(1); // c1
+    expect(out.skipped).toBe(0);
+    expect(out.candidates.map((c) => c.mapped.extId.value).sort()).toEqual(['a1', 'b1', 'd1']);
   });
 });
 
 describe('tagTraits', () => {
   const byId = Object.fromEntries(buildCandidates(source).candidates.map((c) => [c.mapped.extId.value, c]));
 
-  it('tags the merged recurring event', () => {
+  it('tags the multi-occurrence event with no credit', () => {
     const traits = tagTraits(byId.a1);
     expect(traits).toContain('multi-occurrence');
-    expect(traits).toContain('poi-location');
-    expect(traits).toContain('no-image');
-    expect(traits).toContain('fallback-registration');
-    expect(traits).toContain('defaulted-fields');
+    expect(traits).toContain('no-credit');
   });
 
-  it('tags the embedded-address event with image and mapped fields', () => {
+  it('tags the fully-populated event', () => {
     const traits = tagTraits(byId.b1);
-    expect(traits).toContain('embedded-address');
     expect(traits).toContain('image');
-    expect(traits).not.toContain('fallback-registration');
-    expect(traits).not.toContain('defaulted-fields');
+    expect(traits).toContain('has-credit');
+    expect(traits).toContain('has-age');
+    expect(traits).toContain('has-sur-inscription');
   });
 
-  it('tags the multi-day split and its warning', () => {
-    const traits = tagTraits(byId.e1);
-    expect(traits).toContain('split-multi-day');
-    expect(traits).toContain('transform-warnings');
+  it('flags an unmapped "Type d\'animation" value', () => {
+    expect(tagTraits(byId.d1)).toContain('unmapped-type-danimation');
   });
 });
 
 describe('buildSample', () => {
   const { candidates } = buildCandidates(source);
 
-  it('covers every represented trait and assigns the superlatives', () => {
-    const sample = buildSample(candidates, { size: 12 });
-    const covered = new Set(sample.flatMap((c) => c.traits));
-    for (const t of ['multi-occurrence', 'poi-location', 'embedded-address', 'split-multi-day',
-      'fallback-registration', 'defaulted-fields', 'no-image', 'image', 'html-heavy-description', 'longest-description']) {
-      expect(covered).toContain(t);
-    }
-    expect(new Set(sample).size).toBe(sample.length); // no duplicates
-  });
-
-  it('respects the size cap', () => {
-    expect(buildSample(candidates, { size: 2 })).toHaveLength(2);
-  });
-
-  it('tags a leftover plain event as the control', () => {
-    const extra = { ...events[6], id: 'g1', title: 'Autre marché simple', adress: '6 rue Calme' };
-    const { candidates: more } = buildCandidates({ events: [...events, extra], poiMap });
-    const sample = buildSample(more, { size: 12 });
-    expect(sample.some((c) => c.traits.includes('control'))).toBe(true);
+  it('respects the size cap and has no duplicates', () => {
+    const sample = buildSample(candidates, { size: 2 });
+    expect(sample).toHaveLength(2);
+    expect(new Set(sample).size).toBe(sample.length);
   });
 });
 
 describe('reconcile', () => {
   it('reports counts and both directions of set mismatch', () => {
     const counts = {
-      sourceTotal: 7, mergedCount: 6, excluded: 1, skipped: 1,
+      sourceTotal: 4, mergedCount: 4, excluded: 1, skipped: 0,
       candidates: [{ mapped: { extId: { value: 'a1' } } }, { mapped: { extId: { value: 'b1' } } }],
     };
     const published = [{ extId: { value: 'a1' } }, { extId: { value: 'zzz' } }];
@@ -137,30 +98,32 @@ describe('buildComparison', () => {
     mapped: {
       oa: {
         title: { fr: 'Grand concert' }, description: { fr: 'Du son.' }, longDescription: { fr: 'Du son pour tous.' },
-        timings: [{ begin: '2026-09-05T20:00:00.000Z', end: '2026-09-05T22:00:00.000Z' }],
-        registration: [{ type: 'link', value: 'https://tickets.example.com/concert' }],
-        _imageUrl: 'https://example.com/img.jpg',
-        'type-de-public': 10,
+        timings: [{ begin: '2026-09-05T18:00:00.000Z', end: '2026-09-05T20:00:00.000Z' }],
+        registration: [{ type: 'email', value: 'contact@example.org' }],
+        _imageUrl: 'https://example.org/img.jpg',
+        imageCredits: 'Photographe',
+        locationUid: 12012029,
+        'categories-metropolitaines': [17],
       },
-      location: { oa: { name: 'Salle Ronde', address: '1 rue du Test', latitude: 43.92, longitude: 2.14 } },
     },
   };
 
   it('pairs local and published values field by field', () => {
     const published = {
       title: { fr: 'Grand concert' },
-      timings: [{ begin: '2026-09-05T20:00:00.000Z', end: '2026-09-05T22:00:00.000Z' }],
-      location: { name: 'Salle Ronde', address: '1 rue du Test', postalCode: '81000', city: 'Albi' },
+      timings: [{ begin: '2026-09-05T18:00:00.000Z', end: '2026-09-05T20:00:00.000Z' }],
+      location: { uid: 12012029 },
       image: { filename: 'img.jpg' },
-      registration: [{ type: 'link', value: 'https://tickets.example.com/concert' }],
-      'type-de-public': [10],
+      imageCredits: 'Photographe',
+      registration: [{ type: 'email', value: 'contact@example.org' }],
+      'categories-metropolitaines': [17],
     };
     const rows = buildComparison(local, published);
     const get = (f) => rows.find((r) => r.field === f);
     expect(get('title')).toEqual({ field: 'title', local: 'Grand concert', published: 'Grand concert' });
     expect(get('timings (count)').published).toBe('1');
-    expect(get('location address').published).toBe('1 rue du Test, 81000, Albi');
-    expect(get('type-de-public').published).toBe('10'); // array flattened
+    expect(get('locationUid').published).toBe('12012029');
+    expect(get('categories-metropolitaines').published).toBe('17');
     expect(get('image').published).toBe('img.jpg');
   });
 
@@ -173,27 +136,27 @@ describe('buildComparison', () => {
 describe('renderReport', () => {
   it('emits the reconciliation table, warnings, and per-event verdict blocks', () => {
     const md = renderReport({
-      agendaUID: '42',
+      agendaUID: '42866895',
       baseline: 'test baseline',
       recon: {
-        sourceRecords: 7, mergedEvents: 6, excludedByFilter: 1, skippedUnmappable: 1,
-        expectedPublished: 4, actuallyPublished: 3, missingOnOA: ['b1'], unexpectedOnOA: [],
+        sourceRecords: 4, mergedEvents: 4, excludedByFilter: 1, skippedUnmappable: 0,
+        expectedPublished: 3, actuallyPublished: 2, missingOnOA: ['b1'], unexpectedOnOA: [],
       },
       sections: [
         {
-          extId: 'a1', uid: 9, title: 'Atelier récurrent', traits: ['multi-occurrence'],
-          publishedUrl: 'https://openagenda.com/x/events/y', sourceUrl: 'https://albi.fr/z',
-          rows: [{ field: 'title', local: 'Atelier récurrent', published: 'Atelier récurrent' }],
+          extId: 'a1', uid: 9, title: 'Atelier', traits: ['multi-occurrence'],
+          publishedUrl: 'https://openagenda.com/x/events/y', sourceUrl: null,
+          rows: [{ field: 'title', local: 'Atelier', published: 'Atelier' }],
         },
-        { extId: 'b1', title: 'Grand concert', traits: ['image'], publishedUrl: null, sourceUrl: null, rows: null },
+        { extId: 'b1', title: 'Concert', traits: ['image'], publishedUrl: null, sourceUrl: null, rows: null },
       ],
-      generatedAt: '2026-08-11T00:00:00.000Z',
+      generatedAt: '2026-10-02T00:00:00.000Z',
     });
     expect(md).toContain('## Reconciliation');
-    expect(md).toContain('| **expected published** | **4** |');
+    expect(md).toContain('| **expected published** | **3** |');
     expect(md).toContain('expected but missing on OA: `b1`');
-    expect(md).toContain('### 1. `a1` — Atelier récurrent');
-    expect(md).toContain('| title | Atelier récurrent | Atelier récurrent |');
+    expect(md).toContain('### 1. `a1` — Atelier');
+    expect(md).toContain('| title | Atelier | Atelier |');
     expect(md).toContain('Not found in the published read-back');
     expect((md.match(/Verdict: \[ \] OK/g) || []).length).toBe(2);
   });
