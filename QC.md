@@ -1,6 +1,6 @@
 # QC — published vs source spot check
 
-Agenda `3054602` · generated 2026-12-07T16:22:56.961Z by `scripts/spotCheck.js`.
+Agenda `3054602` · generated 2026-12-08T09:11:29.401Z by `scripts/spotCheck.js`.
 Baseline: the fixtures snapshot (fixtures/events.json) — no public per-event source page for Bokeh. The "synced" column is the local transform's output over the
 fixtures snapshot — if the source moved since `yarn download`, refresh fixtures first.
 
@@ -40,7 +40,7 @@ Traits: multi-occurrence, image, has-credit, has-age, has-sur-inscription, trans
 | last timing | 2026-12-30T15:00:00.000Z | 2026-12-30T16:00:00+01:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Anaïs Gadeau - Ville de Roubaix | Anaïs Gadeau - Ville de Roubaix |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Jeunesse/Photos%20Agenda%20nouveau%20portail.png | f3df1a6737164f258a9a453bebf989d6.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Jeunesse/Photos%20Agenda%20nouveau%20portail.png | cb095c33544748f59c7360644ee67002.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [15] | 15 |
 | categories-saisies | 1394 | 1394 |
@@ -66,7 +66,7 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings, lon
 | last timing | 2026-10-04T15:30:00.000Z | 2026-10-04T17:30:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Métropole Européenne de Lille | Métropole Européenne de Lille |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Photos%20Agenda%20nouveau%20portail(9).png | a7da02bdeda64ae1b94f41e33f8f25b7.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Photos%20Agenda%20nouveau%20portail(9).png | 3fa21d12f182437f81caf921e8589afe.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [7] | 7 |
 | categories-saisies | 1394 | 1394 |
@@ -92,7 +92,7 @@ Traits: multi-occurrence, image, has-credit, has-age
 | last timing | 2026-09-06T15:30:00.000Z | 2026-09-06T17:30:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Canva / Antikainien | Canva / Antikainien |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/jeux/puzzle-canvaantikainien.png | cb2e54bba37442309483886c850b4390.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/jeux/puzzle-canvaantikainien.png | 0cceace5f89a42aebf36dd8a07e4532a.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [7] | 7 |
 | categories-saisies | 1394 | 1394 |
@@ -118,7 +118,7 @@ Traits: image, no-credit, has-age
 | last timing | 2026-05-23T10:30:00.000Z | 2026-05-23T12:30:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | — | — |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/la_laiterie_1_0.jpg | a91e1e7306cd400da0db1502223b3018.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/la_laiterie_1_0.jpg | 961789673a2941f3ad73d9dd83be3d64.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [7] | 7 |
 | categories-saisies | 1394 | 1394 |
@@ -144,7 +144,7 @@ Traits: image, has-credit, has-age, transform-warnings
 | last timing | 2026-07-07T00:00:00.000Z | 2026-07-07T02:00:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Anaïs Gadeau - Ville de Roubaix | Anaïs Gadeau - Ville de Roubaix |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Jeunesse/IMG_20250708_160707.jpg | 48241cd859774312b9b9575a432e3e41.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Jeunesse/IMG_20250708_160707.jpg | 1d73051e718e4e1ea952059bc4e586c6.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [15] | 15 |
 | categories-saisies | 1394 | 1394 |
@@ -170,7 +170,7 @@ Traits: multi-occurrence, image, has-credit, has-age, has-sur-inscription
 | last timing | 2026-11-08T16:00:00.000Z | 2026-11-08T17:00:00+01:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Busabiclou | Busabiclou |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Ateliers/Photos%20Agenda%20nouveau%20portail%20(2).png | 4fd99c93363442d9bf5172f103bbbb39.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Ateliers/Photos%20Agenda%20nouveau%20portail%20(2).png | 31d5e9c3401146b9afa6885c2f3b18b8.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [3] | 3 |
 | categories-saisies | 1394 | 1394 |
@@ -196,7 +196,7 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings
 | last timing | 2026-09-20T14:30:00.000Z | 2026-09-20T16:30:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Jean Leblanc | Jean Leblanc |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/b573ead8c2e4-HEADER_960X1080.jpg | a4f5dfd6de0543dc88a05de11bcacd44.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/b573ead8c2e4-HEADER_960X1080.jpg | bad578a561234be4b1784a4bec5cf834.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [7] | 7 |
 | categories-saisies | 1394 | 1394 |
@@ -222,7 +222,7 @@ Traits: image, has-credit, has-age
 | last timing | 2026-07-25T14:00:00.000Z | 2026-07-25T16:00:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Canva | Canva |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Ateliers/Photos%20Agenda%20nouveau%20portail.png | 9eb263323c834f009137011ebddaff6b.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Ateliers/Photos%20Agenda%20nouveau%20portail.png | 5448f1e83a884886897b66c19d7ba089.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [3] | 3 |
 | categories-saisies | 1394 | 1394 |
@@ -248,7 +248,7 @@ Traits: image, has-credit, has-age, control
 | last timing | 2026-08-26T14:30:00.000Z | 2026-08-26T16:30:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Canva / Nikolay Donetsk | Canva / Nikolay Donetsk |
-| image | https://www.mediathequederoubaix.fr/userfiles/image/loisirscreatifs.png | a5470b82cb604b4b80c19ada08e14833.base.image.jpg |
+| image | https://www.mediathequederoubaix.fr/userfiles/image/loisirscreatifs.png | fd5dec86736049b18d4b7893750d86e9.base.image.jpg |
 | registration | — | — |
 | categories-metropolitaines | [3] | 3 |
 | categories-saisies | 1394 | 1394 |

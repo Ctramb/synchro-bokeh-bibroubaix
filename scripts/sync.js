@@ -3,7 +3,7 @@ import logs from '../lib/logger.js';
 import { createSourceSDK } from '../lib/SourceSDK.js';
 import { runSync } from '../lib/syncCore.js';
 import { loadState, saveState } from '../lib/state.js';
-import { EXT_KEY, LABEL_SLUG_TO_ID_BY_AGENDA } from '../lib/transform/constants.js';
+import { EXT_KEY, LABEL_SLUG_TO_ID_BY_AGENDA, CATEGORY_NATIVE_TO_ID_BY_AGENDA } from '../lib/transform/constants.js';
 import createAccessTokenGetter from '../utils/oa/getAccessToken.js';
 import setEvent from '../utils/oa/setEvent.js';
 import setLocation from '../utils/oa/setLocation.js';
@@ -42,6 +42,15 @@ try {
       if (payload.label) {
         const idBySlug = LABEL_SLUG_TO_ID_BY_AGENDA[agendaUID] || {};
         payload = { ...payload, label: payload.label.map((slug) => idBySlug[slug]).filter((id) => id != null) };
+      }
+      // Same per-agenda id (and even slug) trap as `label` — see
+      // CATEGORY_NATIVE_TO_ID_BY_AGENDA. `categories` is a radio field: a
+      // single id, not an array.
+      if (payload.categories) {
+        const idByBucket = CATEGORY_NATIVE_TO_ID_BY_AGENDA[agendaUID] || {};
+        const id = idByBucket[payload.categories];
+        const { categories: _, ...rest } = payload;
+        payload = id != null ? { ...rest, categories: id } : rest;
       }
       // JSON `image: {url, credits}` lets OA fetch the cover itself and is the
       // only shape that persists imageCredits — the multipart upload (data
