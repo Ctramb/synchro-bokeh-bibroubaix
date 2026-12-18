@@ -47,8 +47,8 @@ Traits: multi-occurrence, image, has-credit, has-age, has-sur-inscription, trans
 | age | {"min":0,"max":11} | {"min":0,"max":11} |
 | sur-inscription | false | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] source data issue
+Notes: Cécile (msg 1579911228925673613, 2026-12-08): horaires incorrects mais reconnus côté Bokeh, pas notre code ; espace superflu dans la description confirmé être la structure même de la fiche Bokeh (msg 1579916432911900703). Catégories confirmées bonnes le même jour.
 
 ### 2. `525` — Nuit des bibliothèques
 
@@ -73,8 +73,8 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings, lon
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | false | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] accepted transform choice
+Notes: Cécile flagged âge imprécis (msg 1579779409001455686 + 1579911228925673613); résolu 2026-12-09 (msg 1580133271558295623, point 3): mapping tagGroup Public conservé, pas d'extraction texte libre.
 
 ### 3. `471` — Après-midi puzzles
 
@@ -99,8 +99,8 @@ Traits: multi-occurrence, image, has-credit, has-age
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | null | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] OK
+Notes: Cécile (msg 1579911228925673613): "ok".
 
 ### 4. `319` — Mordus du patrimoine
 
@@ -125,8 +125,8 @@ Traits: image, no-credit, has-age
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | null | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] sync bug — fixed
+Notes: Cécile marked "ok" (msg 1579911228925673613), but checking the history of these 9 cards surfaced an unreported bug: image credit in nested markup (span/font tags) wasn't extracted, leaving an "© Collections Archives…" line stuck at the top of the description with no credit field. Fixed, 0/95 leaks on re-check (msg 1579916432911900703).
 
 ### 5. `417` — Lectures en herbe
 
@@ -151,8 +151,8 @@ Traits: image, has-credit, has-age, transform-warnings
 | age | {"min":0,"max":11} | {"min":0,"max":11} |
 | sur-inscription | null | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] source data issue
+Notes: Cécile (msg 1579779409001455686 + 1579911228925673613): "horaire n'importe quoi" — the raw Bokeh feed gives a multi-week/garbage span for what's really a short recurring slot. buildTimings already clamps/splits (not a raw passthrough); the remaining imprecision is the source's own prose-only schedule, flagged via stats.timingWarnings since 2026-12-08.
 
 ### 6. `420` — Atelier d'aide à la réparation de vélos avec le Busabiclou
 
@@ -177,8 +177,8 @@ Traits: multi-occurrence, image, has-credit, has-age, has-sur-inscription
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | false | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] OK
+Notes: Cécile (msg 1579911228925673613): "ok".
 
 ### 7. `564` — Journées européennes du Patrimoine
 
@@ -203,8 +203,8 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | false | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: ⚠️ NOT REVIEWED — see note
+Notes: No client verdict exists for this event. Her "JEP" feedback (msg 1579779409001455686 + 1579911228925673613 + 1579916432911900703, "jep-des-gommettes-pour-des-courettes", OA event 56615165) was about a *different* source record — extId `bokeh:561` ("JEP : Des gommettes pour des courettes") — confirmed live via the API on 2026-12-18. This card, extId `bokeh:564` ("Journées européennes du Patrimoine"), has never actually been opened by her. Blocking: asked in-thread 2026-12-18 for her to check this one page before deploy.
 
 ### 8. `478` — Atelier Blason - Crée ton emblème du Moyen Âge !
 
@@ -229,8 +229,8 @@ Traits: image, has-credit, has-age
 | age | {"min":4,"max":11} | {"min":4,"max":11} |
 | sur-inscription | null | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] OK
+Notes: Cécile (msg 1579911228925673613): "ok".
 
 ### 9. `472` — Loisirs créatifs
 
@@ -255,6 +255,6 @@ Traits: image, has-credit, has-age, control
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | null | null |
 
-Verdict: [ ] OK · [ ] sync bug · [ ] source data issue · [ ] accepted transform choice
-Notes:
+Verdict: [x] accepted transform choice
+Notes: Cécile flagged "à partir de 5 ans" not captured (msg 1579779409001455686 + 1579911228925673613); resolved 2026-12-09 (msg 1580133271558295623, point 3): mapping tagGroup Public conservé, pas d'extraction texte libre.
 
