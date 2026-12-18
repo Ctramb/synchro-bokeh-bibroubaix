@@ -192,8 +192,8 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings
 | description | Les rues de Roubaix gardent l'empreinte de son passé industriel. Beaucoup d'usines, cheminées et courées ont été démolie… | Les rues de Roubaix gardent l'empreinte de son passé industriel. Beaucoup d'usines, cheminées et courées ont été démolie… |
 | longDescription (chars) | 1210 | 1210 |
 | timings (count) | 2 | 2 |
-| first timing | 2026-09-19T07:59:00.000Z | 2026-09-19T09:59:00+02:00 |
-| last timing | 2026-09-20T14:30:00.000Z | 2026-09-20T16:30:00+02:00 |
+| first timing | 2026-09-19T07:59:00.000Z → 2026-09-19T22:00:00.000Z | 2026-09-19T09:59:00+02:00 → 2026-09-20T00:00:00+02:00 |
+| last timing | 2026-09-19T22:00:00.000Z → 2026-09-20T14:30:00.000Z | 2026-09-20T00:00:00+02:00 → 2026-09-20T16:30:00+02:00 |
 | locationUid | 12012029 | 12012029 |
 | imageCredits | Jean Leblanc | Jean Leblanc |
 | image | https://www.mediathequederoubaix.fr/userfiles/image/agenda/Patrimoine/b573ead8c2e4-HEADER_960X1080.jpg | bad578a561234be4b1784a4bec5cf834.base.image.jpg |
@@ -203,8 +203,10 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | false | null |
 
-Verdict: ⚠️ NOT REVIEWED — see note
-Notes: No client verdict exists for this event. Her "JEP" feedback (msg 1579779409001455686 + 1579911228925673613 + 1579916432911900703, "jep-des-gommettes-pour-des-courettes", OA event 56615165) was about a *different* source record — extId `bokeh:561` ("JEP : Des gommettes pour des courettes") — confirmed live via the API on 2026-12-18. This card, extId `bokeh:564` ("Journées européennes du Patrimoine"), has never actually been opened by her. Blocking: asked in-thread 2026-12-18 for her to check this one page before deploy.
+Verdict: ⚠️ 1/2 points open (âge)
+Notes: She opened this page 2026-12-18 and said "l'age et les horaires ne sont pas bons" (distinct from her earlier "JEP" feedback, which was about a different source record, extId `bokeh:561`).
+- **Horaires — real bug, fixed.** Bokeh gives one 30h30 span for the whole weekend; `buildTimings.js` was splitting multi-day spans on a rolling 24h-from-start window, so this read as open overnight (sam 09:59→dim 09:59). Fixed to split at calendar midnight instead (sam 09:59→00:00, 00:00→16:30) — approved by her 2026-12-18 ("ok pour correctif horaires"). Also affects uids 417, 425, 525, 526, 535 (417/535 separately clamped as implausible spans, unrelated to this fix). New regression test added (`buildTimings.test.js`), 88/88 tests green, re-verified against this record's live-read-back data after restore.
+- **Âge — not yet answered.** Still the open question from msg 1583420958163734682: tagGroup "Tous publics" → {0,99} is the 09/12-decided mapping; "Dès 5 ans" only exists in free text. Asked whether she wants an exception here or is reconfirming the known limitation — no answer yet.
 
 ### 8. `478` — Atelier Blason - Crée ton emblème du Moyen Âge !
 
