@@ -203,10 +203,10 @@ Traits: image, has-credit, has-age, has-sur-inscription, transform-warnings
 | age | {"min":0,"max":99} | {"min":0,"max":99} |
 | sur-inscription | false | null |
 
-Verdict: ⚠️ 1/2 points open (âge)
+Verdict: ✅ accepted transform choice (âge) — closed 2026-12-21
 Notes: She opened this page 2026-12-18 and said "l'age et les horaires ne sont pas bons" (distinct from her earlier "JEP" feedback, which was about a different source record, extId `bokeh:561`).
 - **Horaires — real bug, fixed.** Bokeh gives one 30h30 span for the whole weekend; `buildTimings.js` was splitting multi-day spans on a rolling 24h-from-start window, so this read as open overnight (sam 09:59→dim 09:59). Fixed to split at calendar midnight instead (sam 09:59→00:00, 00:00→16:30) — approved by her 2026-12-18 ("ok pour correctif horaires"). Also affects uids 417, 425, 525, 526, 535 (417/535 separately clamped as implausible spans, unrelated to this fix). New regression test added (`buildTimings.test.js`), 88/88 tests green, re-verified against this record's live-read-back data after restore.
-- **Âge — not yet answered.** Still the open question from msg 1583420958163734682: tagGroup "Tous publics" → {0,99} is the 09/12-decided mapping; "Dès 5 ans" only exists in free text. Asked whether she wants an exception here or is reconfirming the known limitation — no answer yet.
+- **Âge — closed 2026-12-21.** She answered "pas d'exception, on colle au mapping qui avait été validé": tagGroup "Tous publics" → {0,99} (09/12-decided mapping) stands as-is, no text-extraction fallback for "Dès 5 ans". Same limitation as nuit-des-bibliothèques/loisirs-créatifs, now confirmed rather than just accepted by default. No code change.
 
 ### 8. `478` — Atelier Blason - Crée ton emblème du Moyen Âge !
 
